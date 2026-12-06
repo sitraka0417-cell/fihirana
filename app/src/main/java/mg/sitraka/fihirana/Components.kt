@@ -27,6 +27,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Close
@@ -196,6 +197,7 @@ fun HeroScreen(
     image: Int? = null,
     contentPadding: PaddingValues = PaddingValues(bottom = 96.dp),
     actions: @Composable RowScope.() -> Unit = {},
+    onTitleClick: (() -> Unit)? = null,
     heroContent: @Composable BoxScope.() -> Unit,
     overlay: @Composable BoxScope.() -> Unit = {},
     body: LazyListScope.() -> Unit,
@@ -223,18 +225,34 @@ fun HeroScreen(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             GlassButton(Icons.Default.Menu, "Menu") { nav.openDrawer() }
-            Text(
-                title,
-                color = Color.White,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = 17.sp,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier
+            // Titre de la barre compacte : cliquable (ex. choisir un autre livre) dès qu'il est visible.
+            val canClick = scrolled && onTitleClick != null
+            Row(
+                Modifier
                     .weight(1f)
-                    .padding(horizontal = 12.dp)
-                    .alpha(if (scrolled) 1f else 0f)
-            )
+                    .padding(horizontal = 4.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .then(if (canClick) Modifier.clickable { onTitleClick?.invoke() } else Modifier)
+                    .padding(horizontal = 8.dp, vertical = 8.dp)
+                    .alpha(if (scrolled) 1f else 0f),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    title,
+                    color = Color.White,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 17.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false)
+                )
+                if (onTitleClick != null) {
+                    Icon(
+                        Icons.Default.ArrowDropDown, null, tint = Color.White,
+                        modifier = Modifier.size(24.dp)
+                    )
+                }
+            }
             actions()
         }
         overlay()

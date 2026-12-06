@@ -29,6 +29,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -198,6 +199,7 @@ private fun VerseRow(
                 Column(Modifier.weight(1f)) {
                     Text(
                         v.text,
+                        fontFamily = androidx.compose.ui.text.font.FontFamily.Serif,
                         fontSize = (18 * scale).sp,
                         lineHeight = (29 * scale).sp,
                         textAlign = if (Prefs.justify) TextAlign.Justify else TextAlign.Start,
@@ -307,6 +309,7 @@ fun BibleReadScreen(book0: Int, chapter0: Int, verse0: Int) {
                 GlassButton(Icons.Default.Search, "Hikaroka") { nav.go(Screen.BibleSearch) }
             }
         },
+        onTitleClick = { picker = true },
         heroContent = {
             Column(Modifier.align(Alignment.BottomStart).padding(horizontal = 18.dp, vertical = 18.dp)) {
                 Row(
@@ -426,13 +429,7 @@ fun BibleReadScreen(book0: Int, chapter0: Int, verse0: Int) {
                 )
             }
             item(key = "nav") {
-                Row(
-                    Modifier.fillMaxWidth().padding(16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    NavButton("Toko teo aloha", Icons.Default.KeyboardArrowLeft, true, Modifier.weight(1f)) { swipe.prev() }
-                    NavButton("Toko manaraka", Icons.Default.KeyboardArrowRight, false, Modifier.weight(1f)) { swipe.next() }
-                }
+                Spacer(Modifier.height(20.dp))
                 Text(
                     "Tazony lava ny andininy iray (na ny lohateny toko) mba hisafidy azy. Avy eo tsindrio ny hafa hanampiana na hanesorana. Hita eo ambany ny: adika, loko, tiana, hampitaha, foano.",
                     color = ex.muted, fontSize = 12.sp, textAlign = TextAlign.Center,
@@ -481,24 +478,6 @@ private fun SelAction(icon: ImageVector, label: String, active: Boolean = false,
     }
 }
 
-@Composable
-private fun NavButton(text: String, icon: ImageVector, left: Boolean, modifier: Modifier, onClick: () -> Unit) {
-    val cs = MaterialTheme.colorScheme
-    Row(
-        modifier
-            .clip(RoundedCornerShape(16.dp))
-            .background(cs.surface)
-            .clickable(onClick = onClick)
-            .padding(vertical = 14.dp, horizontal = 8.dp),
-        horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        if (left) Icon(icon, null, tint = cs.primary)
-        Text(text, fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1)
-        if (!left) Icon(icon, null, tint = cs.primary)
-    }
-}
-
 // ------------------------------------------------------------------ Sélecteur livre / chapitre
 
 @Composable
@@ -508,23 +487,44 @@ fun BiblePickerSheet(trId: Int, curBook: Int, curChapter: Int, onPick: (Int, Int
     var step by remember { mutableStateOf(0) }
     var pb by remember { mutableStateOf(curBook) }
     var pc by remember { mutableStateOf(curChapter) }
+    var query by remember { mutableStateOf("") }
     val h = (LocalConfiguration.current.screenHeightDp * 0.78f).dp
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = state, containerColor = cs.surface) {
         if (step == 0) {
-            LazyVerticalGrid(
-                columns = GridCells.Adaptive(150.dp),
-                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 4.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.fillMaxWidth().height(h)
-            ) {
-                val old = Repo.books.filter { it.isOld }
-                val new = Repo.books.filter { !it.isOld }
-                item(span = { GridItemSpan(maxLineSpan) }) { SectionTitle("Testamenta Taloha") }
-                gridItems(old, key = { it.book }) { b -> BookCell(b, trId, b.book == curBook) { pb = b.book; step = 1 } }
-                item(span = { GridItemSpan(maxLineSpan) }) { SectionTitle("Testamenta Vaovao") }
-                gridItems(new, key = { it.book }) { b -> BookCell(b, trId, b.book == curBook) { pb = b.book; step = 1 } }
-                item(span = { GridItemSpan(maxLineSpan) }) { Spacer(Modifier.height(24.dp)) }
+            // Résultats de la recherche : début du nom d'abord (« Sa » -> Salamo, Samoela…), puis le reste.
+            val found = remember(query) {
+                if (query.isBlank()) emptyList()
+                else Repo.books
+                    .map { it to Repo.bookMatch(it.book, query) }
+                    .filter { it.second > 0 }
+                    .sortedByDescending { it.second }
+                    .map { it.first }
+            }
+            Column(Modifier.fillMaxWidth().height(h).imePadding()) {
+                PickerSearchField(query, { query = it }, "Hikaroka boky… (ohatra: Sa)") {
+                    found.firstOrNull()?.let { pb = it.book; step = 1 }
+                }
+                LazyVerticalGrid(
+                    columns = GridCells.Adaptive(150.dp),
+                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.fillMaxWidth().weight(1f)
+                ) {
+                    if (query.isBlank()) {
+                        val old = Repo.books.filter { it.isOld }
+                        val new = Repo.books.filter { !it.isOld }
+                        item(span = { GridItemSpan(maxLineSpan) }) { SectionTitle("Testamenta Taloha") }
+                        gridItems(old, key = { it.book }) { b -> BookCell(b, trId, b.book == curBook) { pb = b.book; step = 1 } }
+                        item(span = { GridItemSpan(maxLineSpan) }) { SectionTitle("Testamenta Vaovao") }
+                        gridItems(new, key = { it.book }) { b -> BookCell(b, trId, b.book == curBook) { pb = b.book; step = 1 } }
+                    } else if (found.isEmpty()) {
+                        item(span = { GridItemSpan(maxLineSpan) }) { EmptyNote("Tsy nahita boky mifanaraka amin'ny « ${query.trim()} »") }
+                    } else {
+                        gridItems(found, key = { it.book }) { b -> BookCell(b, trId, b.book == curBook) { pb = b.book; step = 1 } }
+                    }
+                    item(span = { GridItemSpan(maxLineSpan) }) { Spacer(Modifier.height(24.dp)) }
+                }
             }
         } else if (step == 1) {
             val n = Repo.chapterCount(pb)
@@ -621,6 +621,45 @@ fun BiblePickerSheet(trId: Int, curBook: Int, curChapter: Int, onPick: (Int, Int
 }
 
 @Composable
+private fun PickerSearchField(value: String, onValue: (String) -> Unit, hint: String, onSearch: () -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    androidx.compose.foundation.text.BasicTextField(
+        value = value,
+        onValueChange = onValue,
+        singleLine = true,
+        textStyle = androidx.compose.ui.text.TextStyle(color = cs.onSurface, fontSize = 16.sp),
+        cursorBrush = androidx.compose.ui.graphics.SolidColor(cs.primary),
+        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+            imeAction = androidx.compose.ui.text.input.ImeAction.Search
+        ),
+        keyboardActions = androidx.compose.foundation.text.KeyboardActions(onSearch = { onSearch() }),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp),
+        decorationBox = { inner ->
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(cs.surfaceVariant)
+                    .padding(horizontal = 14.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(Icons.Default.Search, null, tint = cs.onSurfaceVariant)
+                Box(Modifier.weight(1f).padding(start = 10.dp)) {
+                    if (value.isEmpty()) Text(hint, color = cs.onSurfaceVariant, fontSize = 15.sp, maxLines = 1)
+                    inner()
+                }
+                if (value.isNotEmpty()) {
+                    Icon(
+                        Icons.Default.Close, "Fafana", tint = cs.onSurfaceVariant,
+                        modifier = Modifier.size(20.dp).clickable { onValue("") }
+                    )
+                }
+            }
+        }
+    )
+}
+
+@Composable
 private fun BookCell(b: BibleBook, trId: Int, current: Boolean, onClick: () -> Unit) {
     val cs = MaterialTheme.colorScheme
     Row(
@@ -680,6 +719,7 @@ fun CompareScreen(book0: Int, chapter0: Int, verses0: List<Int>) {
         image = Bg.book(book),
         seed = 91,
         listState = listState,
+        onTitleClick = { picker = true },
         heroContent = {
             Column(Modifier.align(Alignment.BottomStart).padding(18.dp)) {
                 Text("Fampitahana Baiboly", color = Color(0xCCFFFFFF), fontSize = 14.sp)

@@ -200,7 +200,25 @@ for rows, tr in ((src.execute("select book_number, chapter, sound_url, sound_url
     for b, c, u, u2 in rows:
         dst.execute("INSERT OR REPLACE INTO bible_audio VALUES(?,?,?,?,?)", (tr, b, c, u, u2))
 
-dst.execute("INSERT INTO meta VALUES('content_version','1')")
+# ---------------------------------------------------------------- Corrections manuelles
+# Hira 644 « Izaho ve Jeso » : le refrain (strophe n°2) était tronqué.
+REFRAIN_644 = """(In) ’Nty aho Jeso iraho.
+Ilainao ve ny tanako?
+Ilainao ve ny androko?
+Ilainao ve ny fananako?
+Ilainao ve ny fo?
+Indro omeko Anao (Indro omeko Anao)
+Omeko avokoa (avokoa)
+Atolotro Anao tontolo
+Hanao ny irakao (Jesosy).
+O! tsy misytsy mba atolotro
+Hanao ny irakao (na ny)
+Na ny tanako na ny tongotro,
+’Nty aho Jeso iraho."""
+dst.execute("UPDATE stanzas SET text=?, norm=? WHERE lang='mg' AND num=644 AND idx=2 AND kind='r'",
+            (REFRAIN_644, norm(REFRAIN_644)))
+
+dst.execute("INSERT INTO meta VALUES('content_version','3')")
 dst.commit()
 dst.execute("VACUUM")
 dst.close()

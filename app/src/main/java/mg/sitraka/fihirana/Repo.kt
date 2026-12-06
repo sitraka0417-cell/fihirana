@@ -9,7 +9,7 @@ import java.io.FileOutputStream
 /** Accès en lecture seule à la base de contenu (cantiques + Bibles) livrée dans les assets. */
 object Repo {
     private const val ASSET = "fihirana_baiboly.db"
-    private const val CONTENT_VERSION = 2
+    private const val CONTENT_VERSION = 3
 
     lateinit var db: SQLiteDatabase
         private set
@@ -75,6 +75,36 @@ object Repo {
         for (b in books) idx.add(Norm.of(b.abbr) to b.book)
         for (tr in trs) for ((b, n) in names[tr.id].orEmpty()) idx.add(Norm.of(n) to b)
         bookIndex = idx
+        val keys = HashMap<Int, ArrayList<String>>()
+        for (b in books) keys.getOrPut(b.book) { ArrayList() }.add(Norm.of(b.abbr))
+        for (tr in trs) for ((b, n) in names[tr.id].orEmpty()) keys.getOrPut(b) { ArrayList() }.add(Norm.of(n))
+        bookKeys = keys
+    }
+
+    private var bookKeys: Map<Int, List<String>> = emptyMap()
+    private val numPrefix = Regex("^(\\d|i{1,3})\\s+")
+    private val romanPrefix = Regex("^i{1,3}\\s+")
+
+    /**
+     * Correspondance d'un livre avec une saisie (noms de toutes les versions + abréviation) :
+     * 3 = début du nom (ignore « 1 », « I »…), 2 = début d'un mot, 1 = contient, 0 = aucune.
+     */
+    fun bookMatch(book: Int, q: String): Int {
+        val qs = Norm.of(q).replace(" ", "")
+        if (qs.isEmpty()) return 3
+        var best = 0
+        for (n in bookKeys[book].orEmpty()) {
+            val flat = n.replace(" ", "")
+            val stem = n.replace(numPrefix, "").replace(" ", "")
+            val s = when {
+                (flat.startsWith(qs) && !romanPrefix.containsMatchIn(n)) || stem.startsWith(qs) -> 3
+                n.split(' ').any { it.startsWith(qs) } -> 2
+                flat.contains(qs) -> 1
+                else -> 0
+            }
+            if (s > best) best = s
+        }
+        return best
     }
 
     // ------------------------------------------------------------------ Fihirana
