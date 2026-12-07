@@ -340,9 +340,7 @@ fun BibleReadScreen(book0: Int, chapter0: Int, verse0: Int) {
                             Modifier
                                 .align(Alignment.CenterHorizontally)
                                 .padding(bottom = 10.dp)
-                                .clip(RoundedCornerShape(50))
-                                .background(cs.surface)
-                                .border(1.dp, cs.outlineVariant, RoundedCornerShape(50))
+                                .glassCard(RoundedCornerShape(50), glow = false)
                                 .padding(horizontal = 14.dp, vertical = 10.dp),
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                             verticalAlignment = Alignment.CenterVertically
@@ -764,8 +762,7 @@ fun CompareScreen(book0: Int, chapter0: Int, verses0: List<Int>) {
                     Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 14.dp, vertical = 6.dp)
-                        .clip(RoundedCornerShape(18.dp))
-                        .background(cs.surface)
+                        .glassCard(RoundedCornerShape(22.dp), glow = false)
                         .padding(14.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {

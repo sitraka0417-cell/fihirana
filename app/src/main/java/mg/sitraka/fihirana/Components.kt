@@ -43,6 +43,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.ui.draw.clip
@@ -90,6 +91,11 @@ private fun DrawScope.drawArt(seed: Int, s: Size) {
         drawCircle(Color.White.copy(alpha = 0.04f + r.nextFloat() * 0.06f), rad, Offset(cx, cy))
     }
     val c = Offset(s.width * (0.72f + r.nextFloat() * 0.2f), s.height * 0.18f)
+    drawCircle(
+        Brush.radialGradient(listOf(Color(0x88FFC83D), Color(0x2222D3EE), Color.Transparent), center = c, radius = s.width * 0.6f),
+        radius = s.width * 0.6f,
+        center = c
+    )
     for (i in 1..5) {
         drawCircle(
             Color.White.copy(alpha = 0.09f - i * 0.012f),
@@ -118,10 +124,13 @@ fun HeroBox(
         value = if (image == null) null else withContext(Dispatchers.IO) { Bg.load(ctx, image) }
     }
     val pic = bmp
+    val gold = ex.gold
+    val cyan = MaterialTheme.colorScheme.primary
     Box(
         modifier
             .fillMaxWidth()
             .height(height)
+            .clip(RoundedCornerShape(bottomStart = 30.dp, bottomEnd = 30.dp))
             .background(Brush.verticalGradient(listOf(a, b)))
     ) {
         if (pic != null) {
@@ -129,8 +138,8 @@ fun HeroBox(
             Box(
                 Modifier.fillMaxSize().background(
                     Brush.verticalGradient(
-                        0f to Color(0x80000000), 0.3f to Color(0x14000000),
-                        0.55f to Color(0x33000000), 1f to Color(0xD9000000)
+                        0f to Color(0x66000814), 0.3f to Color(0x10000814),
+                        0.55f to Color(0x33040A1A), 1f to Color(0xE6040A1A)
                     )
                 )
             )
@@ -138,9 +147,10 @@ fun HeroBox(
             Canvas(Modifier.fillMaxSize()) { drawArt(seed, size) }
             Box(
                 Modifier.fillMaxSize()
-                    .background(Brush.verticalGradient(0.4f to Color.Transparent, 1f to Color(0xB3000000)))
+                    .background(Brush.verticalGradient(0.4f to Color.Transparent, 1f to Color(0xB3040A1A)))
             )
         }
+        Canvas(Modifier.fillMaxSize()) { drawRimSwoosh(gold, cyan) }
         content()
     }
 }
@@ -149,14 +159,19 @@ private fun Modifier.matchParentSizeCompat(): Modifier = this.then(Modifier.fill
 
 @Composable
 fun GlassButton(icon: ImageVector, desc: String, onClick: () -> Unit) {
-    Surface(
-        shape = RoundedCornerShape(14.dp),
-        color = Color(0x66000000),
-        modifier = Modifier.size(44.dp)
+    val shape = RoundedCornerShape(14.dp)
+    val glow = MaterialTheme.colorScheme.primary
+    Box(
+        Modifier
+            .size(44.dp)
+            .shadow(8.dp, shape, ambientColor = glow, spotColor = glow)
+            .clip(shape)
+            .background(Brush.verticalGradient(listOf(Color(0xAA2A4F96), Color(0xAA081634))))
+            .border(1.dp, Brush.verticalGradient(listOf(Color(0x99FFFFFF), Color(0x22FFFFFF))), shape)
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center
     ) {
-        IconButton(onClick = onClick) {
-            Icon(icon, desc, tint = Color.White)
-        }
+        Icon(icon, desc, tint = Color.White)
     }
 }
 
@@ -167,14 +182,17 @@ fun RoundAction(
     active: Boolean = false,
     onClick: () -> Unit,
 ) {
-    val bg = if (active) MaterialTheme.colorScheme.primary else Color(0x59000000)
-    val fg = if (active) MaterialTheme.colorScheme.onPrimary else Color.White
+    val cs = MaterialTheme.colorScheme
+    val bg = if (active) Brush.verticalGradient(listOf(lerp(cs.primary, Color.White, 0.3f), cs.primary))
+    else Brush.verticalGradient(listOf(Color(0xAA2A4F96), Color(0xAA081634)))
+    val fg = if (active) cs.onPrimary else Color.White
     Box(
         Modifier
             .size(52.dp)
+            .shadow(8.dp, CircleShape, ambientColor = cs.primary, spotColor = cs.primary)
             .clip(CircleShape)
             .background(bg)
-            .border(1.dp, Color(0x66FFFFFF), CircleShape)
+            .border(1.dp, Brush.verticalGradient(listOf(Color(0x99FFFFFF), Color(0x22FFFFFF))), CircleShape)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
@@ -209,9 +227,9 @@ fun HeroScreen(
     val scrolled by remember(limit) {
         derivedStateOf { listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > limit }
     }
-    val barBase = base?.let { lerp(it, Color(0xFF070B12), 0.72f) } ?: ex.heroB
+    val barBase = Color(0xF206102A)
     val barBg by animateColorAsState(if (scrolled) barBase else Color.Transparent, label = "bar")
-    Box(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+    Box(modifier.fillMaxSize().background(Brush.verticalGradient(listOf(ex.bgTop, ex.bgBottom)))) {
         LazyColumn(state = listState, contentPadding = contentPadding, modifier = Modifier.fillMaxSize()) {
             item(key = "hero") { HeroBox(heroHeight, seed, base, image, content = heroContent) }
             body()
@@ -261,23 +279,52 @@ fun HeroScreen(
 
 @Composable
 fun SectionTitle(text: String, modifier: Modifier = Modifier) {
-    Text(
-        text.uppercase(),
-        style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.primary,
-        fontSize = 12.sp,
-        letterSpacing = 1.2.sp,
-        modifier = modifier.padding(vertical = 10.dp)
-    )
+    val cs = MaterialTheme.colorScheme
+    val ex = LocalExtra.current
+    Row(
+        modifier.fillMaxWidth().padding(vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            Modifier
+                .width(5.dp)
+                .height(20.dp)
+                .clip(RoundedCornerShape(50))
+                .background(Brush.verticalGradient(listOf(lerp(ex.gold, Color.White, 0.45f), ex.gold)))
+        )
+        Spacer(Modifier.width(10.dp))
+        Text(
+            text.uppercase(),
+            style = MaterialTheme.typography.labelLarge,
+            color = cs.primary,
+            fontSize = 13.sp,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = 1.2.sp
+        )
+        Spacer(Modifier.width(12.dp))
+        Box(
+            Modifier
+                .weight(1f)
+                .height(1.dp)
+                .background(Brush.horizontalGradient(listOf(cs.primary.copy(alpha = 0.55f), Color.Transparent)))
+        )
+    }
 }
 
 @Composable
 fun NumberBadge(text: String, size: Dp = 44.dp, modifier: Modifier = Modifier) {
+    val cs = MaterialTheme.colorScheme
+    val shape = RoundedCornerShape(14.dp)
     Box(
         modifier
             .size(size)
-            .clip(RoundedCornerShape(12.dp))
-            .background(MaterialTheme.colorScheme.primaryContainer),
+            .clip(shape)
+            .background(
+                Brush.verticalGradient(
+                    listOf(lerp(cs.primaryContainer, cs.primary, 0.35f), cs.primaryContainer)
+                )
+            )
+            .border(1.dp, cs.primary.copy(alpha = 0.55f), shape),
         contentAlignment = Alignment.Center
     ) {
         Text(
@@ -335,17 +382,29 @@ fun Chip(
     modifier: Modifier = Modifier,
 ) {
     val cs = MaterialTheme.colorScheme
-    Box(
+    val shape = RoundedCornerShape(50)
+    val look = if (selected) {
         modifier
-            .clip(RoundedCornerShape(50))
-            .background(if (selected) cs.primary else cs.surfaceVariant)
+            .shadow(10.dp, shape, ambientColor = cs.primary, spotColor = cs.primary)
+            .clip(shape)
+            .background(Brush.verticalGradient(listOf(lerp(cs.primary, Color.White, 0.3f), cs.primary)))
+            .border(1.dp, Brush.verticalGradient(listOf(Color(0xAAFFFFFF), Color(0x11FFFFFF))), shape)
+    } else {
+        modifier.glassCard(shape, glow = false)
+    }
+    Row(
+        look
             .clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 9.dp),
-        contentAlignment = Alignment.Center
+        verticalAlignment = Alignment.CenterVertically
     ) {
+        if (selected) {
+            Icon(Ico.Check, null, tint = cs.onPrimary, modifier = Modifier.size(15.dp))
+            Spacer(Modifier.width(6.dp))
+        }
         Text(
             text,
-            color = if (selected) cs.onPrimary else cs.onSurfaceVariant,
+            color = if (selected) cs.onPrimary else cs.onSurface,
             fontWeight = FontWeight.Medium,
             fontSize = 13.sp,
             maxLines = 1
@@ -379,8 +438,8 @@ fun SearchPill(
                 Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(16.dp))
-                    .background(Color(0x66000000))
-                    .border(1.dp, Color(0x40FFFFFF), RoundedCornerShape(16.dp))
+                    .background(Brush.verticalGradient(listOf(Color(0x990F2A5E), Color(0x99061230))))
+                    .border(1.dp, Brush.verticalGradient(listOf(Color(0x8822D3EE), Color(0x331E6FD9))), RoundedCornerShape(16.dp))
                     .padding(horizontal = 14.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {

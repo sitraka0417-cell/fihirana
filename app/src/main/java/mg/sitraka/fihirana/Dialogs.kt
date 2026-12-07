@@ -45,8 +45,7 @@ fun NumberPadDialog(
     Dialog(onDismissRequest = onDismiss) {
         Column(
             Modifier
-                .clip(RoundedCornerShape(28.dp))
-                .background(cs.surface)
+                .glassCard(RoundedCornerShape(30.dp))
                 .padding(20.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {

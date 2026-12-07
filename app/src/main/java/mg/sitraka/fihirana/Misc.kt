@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
@@ -23,6 +24,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -33,6 +35,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -124,8 +129,10 @@ private fun VerseLine(k: Long, text: String, trId: Int, onRemove: (() -> Unit)? 
     Row(
         Modifier
             .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 6.dp)
+            .glassCard(RoundedCornerShape(20.dp), glow = false)
             .clickable { nav.go(Screen.BibleRead(vkBook(k), vkChapter(k), vkVerse(k))) }
-            .padding(horizontal = 20.dp, vertical = 10.dp),
+            .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.Top
     ) {
         if (ci in 1..HighlightColors.size) {
@@ -150,16 +157,26 @@ private fun VerseLine(k: Long, text: String, trId: Int, onRemove: (() -> Unit)? 
 @Composable
 private fun SettingCard(title: String, content: @Composable () -> Unit) {
     val cs = MaterialTheme.colorScheme
+    val ex = LocalExtra.current
     Column(
         Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 7.dp)
-            .clip(RoundedCornerShape(20.dp))
-            .background(cs.surface)
+            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .glassCard(RoundedCornerShape(26.dp))
             .padding(18.dp)
     ) {
-        Text(title, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = cs.primary)
-        Spacer(Modifier.height(12.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                Modifier
+                    .width(5.dp)
+                    .height(20.dp)
+                    .clip(RoundedCornerShape(50))
+                    .background(Brush.verticalGradient(listOf(lerp(ex.gold, Color.White, 0.45f), ex.gold)))
+            )
+            Spacer(Modifier.width(10.dp))
+            Text(title, fontWeight = FontWeight.Bold, fontSize = 17.sp, color = cs.primary)
+        }
+        Spacer(Modifier.height(14.dp))
         content()
     }
 }
@@ -171,7 +188,18 @@ private fun ToggleRow(label: String, desc: String?, value: Boolean, onChange: (B
             Text(label, fontSize = 15.sp, fontWeight = FontWeight.Medium)
             if (desc != null) Text(desc, fontSize = 12.sp, color = LocalExtra.current.muted)
         }
-        Switch(checked = value, onCheckedChange = onChange)
+        val cs = MaterialTheme.colorScheme
+        Switch(
+            checked = value, onCheckedChange = onChange,
+            colors = SwitchDefaults.colors(
+                checkedThumbColor = Color.White,
+                checkedTrackColor = cs.primary,
+                checkedBorderColor = cs.primary,
+                uncheckedThumbColor = LocalExtra.current.muted,
+                uncheckedTrackColor = cs.surfaceVariant,
+                uncheckedBorderColor = cs.outline
+            )
+        )
     }
 }
 
@@ -203,8 +231,9 @@ fun SettingsScreen() {
                             Box(
                                 Modifier
                                     .size(40.dp)
+                                    .shadow(8.dp, CircleShape, ambientColor = c, spotColor = c)
                                     .clip(CircleShape)
-                                    .background(c)
+                                    .background(Brush.verticalGradient(listOf(lerp(c, Color.White, 0.3f), c)))
                                     .then(if (Prefs.accent == i) Modifier.border(3.dp, cs.onSurface, CircleShape) else Modifier)
                                     .clickable { Prefs.putAccent(i) },
                                 contentAlignment = Alignment.Center
@@ -285,7 +314,7 @@ fun AboutScreen() {
         heroContent = {
             Column(Modifier.align(Alignment.BottomStart)) {
                 Icon(Ico.Book, null, tint = Color.White, modifier = Modifier.padding(start = 22.dp).size(44.dp))
-                HeroTitle("Fihirana & Baiboly", "Version 1.0.0")
+                HeroTitle("Fihirana & Baiboly", "Version 1.0.1")
             }
         },
         body = {

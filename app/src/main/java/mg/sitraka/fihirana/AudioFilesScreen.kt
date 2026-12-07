@@ -202,8 +202,7 @@ private fun CatCard(c: AudioCat, bible: Boolean, onDelete: () -> Unit) {
         Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 6.dp)
-            .clip(RoundedCornerShape(20.dp))
-            .background(cs.surface)
+            .glassCard(RoundedCornerShape(24.dp))
             .padding(16.dp)
     ) {
         Text(c.title, fontWeight = FontWeight.Bold, fontSize = 16.sp)

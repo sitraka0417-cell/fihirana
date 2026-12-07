@@ -54,7 +54,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -87,8 +90,10 @@ fun HymnRow(h: Hymn, snippet: String? = null, onClick: () -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
+            .padding(horizontal = 14.dp, vertical = 5.dp)
+            .glassCard(RoundedCornerShape(20.dp), glow = false)
             .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 9.dp),
+            .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         NumberBadge(h.num.toString())
@@ -117,8 +122,7 @@ private fun GroupHeader(title: String, count: Int, open: Boolean, level: Int, on
         Modifier
             .fillMaxWidth()
             .padding(horizontal = (16 + level * 12).dp, vertical = 4.dp)
-            .clip(RoundedCornerShape(14.dp))
-            .background(if (level == 0) cs.surface else cs.surfaceVariant)
+            .glassCard(RoundedCornerShape(16.dp), glow = false)
             .clickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 13.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -202,8 +206,9 @@ fun HymnListScreen(lang: String) {
                     .navigationBarsPadding()
                     .padding(18.dp)
                     .size(58.dp)
-                    .clip(RoundedCornerShape(18.dp))
-                    .background(MaterialTheme.colorScheme.primary)
+                    .shadow(14.dp, RoundedCornerShape(20.dp), ambientColor = LocalExtra.current.glow, spotColor = LocalExtra.current.glow)
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(Brush.verticalGradient(listOf(lerp(MaterialTheme.colorScheme.primary, Color.White, 0.3f), MaterialTheme.colorScheme.primary)))
                     .clickable { pad = true },
                 contentAlignment = Alignment.Center
             ) { Icon(Ico.Dialpad, "Laharana", tint = MaterialTheme.colorScheme.onPrimary) }
@@ -464,9 +469,7 @@ private fun SmallRound(icon: androidx.compose.ui.graphics.vector.ImageVector?, d
     Box(
         Modifier
             .size(46.dp)
-            .clip(CircleShape)
-            .background(cs.surface)
-            .border(1.dp, cs.outlineVariant, CircleShape)
+            .glassCard(CircleShape, glow = false)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
@@ -480,7 +483,7 @@ fun FontDialog(onDismiss: () -> Unit) {
     val cs = MaterialTheme.colorScheme
     Dialog(onDismissRequest = onDismiss) {
         Column(
-            Modifier.clip(RoundedCornerShape(24.dp)).background(cs.surface).padding(22.dp)
+            Modifier.glassCard(RoundedCornerShape(28.dp)).padding(22.dp)
         ) {
             Text("Haben'ny soratra", fontWeight = FontWeight.Bold, fontSize = 18.sp)
             Spacer(Modifier.height(12.dp))

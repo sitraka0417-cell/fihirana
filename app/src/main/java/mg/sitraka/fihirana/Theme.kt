@@ -19,7 +19,7 @@ import androidx.compose.ui.unit.sp
 data class Accent(val name: String, val light: Color, val dark: Color)
 
 val Accents = listOf(
-    Accent("Teal", Color(0xFF0F766E), Color(0xFF2DD4BF)),
+    Accent("Teal", Color(0xFF0B8FB0), Color(0xFF22D3EE)),
     Accent("Indigo", Color(0xFF3949AB), Color(0xFF9FA8FF)),
     Accent("Emeraude", Color(0xFF15803D), Color(0xFF4ADE80)),
     Accent("Rose", Color(0xFFBE185D), Color(0xFFF472B6)),
@@ -45,6 +45,15 @@ class Extra(
     val heroA: Color,
     val heroB: Color,
     val hairline: Color,
+    // Design « verre 3D » : fond dégradé, cartes, liseré lumineux, lueur, or.
+    val bgTop: Color,
+    val bgBottom: Color,
+    val cardTop: Color,
+    val cardBottom: Color,
+    val rimTop: Color,
+    val rimBottom: Color,
+    val glow: Color,
+    val gold: Color,
 )
 
 val LocalExtra = staticCompositionLocalOf<Extra> { error("Extra non fourni") }
@@ -70,58 +79,66 @@ private val AppTypography = Typography(
 fun AppTheme(content: @Composable () -> Unit) {
     val dark = isDarkMode()
     val acc = Accents[Prefs.accent.coerceIn(0, Accents.size - 1)]
-    val bgDark = Color(0xFF0E1114)
+    val bgDark = Color(0xFF040A1B)
     val scheme = if (dark) {
         val prim = acc.dark
         darkColorScheme(
             primary = prim,
-            onPrimary = Color(0xFF06201D),
-            primaryContainer = lerp(Color(0xFF161B20), prim, 0.24f),
-            onPrimaryContainer = Color(0xFFEAF6F4),
+            onPrimary = Color(0xFF031A24),
+            primaryContainer = lerp(Color(0xFF0C2048), prim, 0.26f),
+            onPrimaryContainer = Color(0xFFEAF6FF),
             secondary = lerp(prim, Color.White, 0.25f),
-            onSecondary = Color(0xFF06201D),
-            secondaryContainer = Color(0xFF232B33),
-            onSecondaryContainer = Color(0xFFE3E8EC),
+            onSecondary = Color(0xFF031A24),
+            secondaryContainer = Color(0xFF173467),
+            onSecondaryContainer = Color(0xFFE3EEFF),
             background = bgDark,
-            onBackground = Color(0xFFE9ECEF),
-            surface = Color(0xFF161B20),
-            onSurface = Color(0xFFE9ECEF),
-            surfaceVariant = Color(0xFF1F262D),
-            onSurfaceVariant = Color(0xFFA9B2BB),
-            outline = Color(0xFF3A444E),
-            outlineVariant = Color(0xFF2A323A),
+            onBackground = Color(0xFFEAF1FF),
+            surface = Color(0xFF0C2048),
+            onSurface = Color(0xFFEAF1FF),
+            surfaceVariant = Color(0xFF16336B),
+            onSurfaceVariant = Color(0xFFAFC4EA),
+            outline = Color(0xFF2E5190),
+            outlineVariant = Color(0xFF1C3C7A),
         )
     } else {
         val prim = acc.light
         lightColorScheme(
             primary = prim,
             onPrimary = Color.White,
-            primaryContainer = lerp(Color.White, prim, 0.14f),
-            onPrimaryContainer = lerp(Color.Black, prim, 0.7f),
+            primaryContainer = lerp(Color.White, prim, 0.16f),
+            onPrimaryContainer = lerp(Color(0xFF06142E), prim, 0.55f),
             secondary = lerp(prim, Color.Black, 0.2f),
             onSecondary = Color.White,
-            secondaryContainer = Color(0xFFE8ECF0),
-            onSecondaryContainer = Color(0xFF1B2127),
-            background = Color(0xFFF5F6F8),
-            onBackground = Color(0xFF14181C),
+            secondaryContainer = Color(0xFFDCE8F8),
+            onSecondaryContainer = Color(0xFF0B1B3A),
+            background = Color(0xFFD9E9FA),
+            onBackground = Color(0xFF0B1B3A),
             surface = Color.White,
-            onSurface = Color(0xFF14181C),
-            surfaceVariant = Color(0xFFEAEEF2),
-            onSurfaceVariant = Color(0xFF55606B),
-            outline = Color(0xFFB4BCC4),
-            outlineVariant = Color(0xFFDCE1E6),
+            onSurface = Color(0xFF0B1B3A),
+            surfaceVariant = Color(0xFFE2EDFB),
+            onSurfaceVariant = Color(0xFF4A5F86),
+            outline = Color(0xFF9DB4D6),
+            outlineVariant = Color(0xFFC9D9EE),
         )
     }
-    val main = if (dark) acc.light else acc.light
+    val main = acc.light
     val extra = Extra(
         dark = dark,
-        heading = if (dark) Color(0xFF4DA3FF) else Color(0xFF1565C0),
-        verseNum = if (dark) Color(0xFFFFB300) else Color(0xFFB26A00),
-        card = if (dark) Color(0xFF161B20) else Color.White,
-        muted = if (dark) Color(0xFF8E98A3) else Color(0xFF6B7682),
-        heroA = main,
-        heroB = lerp(main, Color(0xFF070B12), 0.72f),
-        hairline = if (dark) Color(0xFF262D34) else Color(0xFFE2E6EA),
+        heading = if (dark) Color(0xFF5CB0FF) else Color(0xFF1565C0),
+        verseNum = if (dark) Color(0xFFFFC83D) else Color(0xFFB26A00),
+        card = if (dark) Color(0xFF0C2048) else Color.White,
+        muted = if (dark) Color(0xFF8FA8D6) else Color(0xFF5C6F94),
+        heroA = lerp(Color(0xFF0B2A66), main, 0.25f),
+        heroB = Color(0xFF040A1A),
+        hairline = if (dark) Color(0xFF1C3C7A) else Color(0xFFC9D9EE),
+        bgTop = if (dark) Color(0xFF0B1F45) else Color(0xFFEAF4FF),
+        bgBottom = if (dark) Color(0xFF040A1B) else Color(0xFFD3E5F9),
+        cardTop = if (dark) Color(0xFF12306A) else Color.White,
+        cardBottom = if (dark) Color(0xFF0A1C42) else Color(0xFFEAF2FD),
+        rimTop = if (dark) Color(0xCC3DE0FF) else Color(0xFFFFFFFF),
+        rimBottom = if (dark) Color(0x551E6FD9) else Color(0x663B82D6),
+        glow = if (dark) Color(0xFF22D3EE) else Color(0xFF3B82D6),
+        gold = if (dark) Color(0xFFFFC83D) else Color(0xFFC98A00),
     )
     CompositionLocalProvider(LocalExtra provides extra) {
         MaterialTheme(colorScheme = scheme, typography = AppTypography) {

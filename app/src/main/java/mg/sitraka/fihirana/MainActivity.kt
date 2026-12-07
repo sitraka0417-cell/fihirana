@@ -13,6 +13,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,6 +28,8 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -35,6 +38,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
@@ -120,7 +124,7 @@ fun Splash(error: String?) {
     Box(
         Modifier
             .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(Color(0xFF0F766E), Color(0xFF0A1220)))),
+            .background(Brush.verticalGradient(listOf(Color(0xFF123C86), Color(0xFF040A1A)))),
         contentAlignment = Alignment.Center
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(32.dp)) {
@@ -146,6 +150,7 @@ fun MainShell() {
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
     nav.openDrawer = { scope.launch { drawerState.open() } }
+    val ex = LocalExtra.current
     val view = androidx.compose.ui.platform.LocalView.current
     DisposableEffect(Prefs.keepOn) {
         view.keepScreenOn = Prefs.keepOn
@@ -163,11 +168,13 @@ fun MainShell() {
         ) {
             val playerOn = Audio.key.isNotEmpty()
             val dlOn = Dl.running
-            Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+            val barOn = nav.current !is Screen.HymnView
+            val consume = Modifier.consumeWindowInsets(WindowInsets.navigationBars)
+            Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(ex.bgTop, ex.bgBottom)))) {
                 Box(
                     Modifier
                         .weight(1f)
-                        .then(if (playerOn || dlOn) Modifier.consumeWindowInsets(WindowInsets.navigationBars) else Modifier)
+                        .then(if (playerOn || dlOn || barOn) consume else Modifier)
                 ) {
                     AnimatedContent(
                         targetState = nav.current,
@@ -185,8 +192,9 @@ fun MainShell() {
                         }
                     ) { s -> ScreenHost(s) }
                 }
-                if (dlOn) DownloadBar(!playerOn)
-                if (playerOn) PlayerBar()
+                if (dlOn) Box(if (barOn) consume else Modifier) { DownloadBar(!playerOn && !barOn) }
+                if (playerOn) Box(if (barOn) consume else Modifier) { PlayerBar() }
+                if (barOn) GlassBottomBar(nav)
             }
         }
         AudioPromptHost()
@@ -211,86 +219,112 @@ fun ScreenPage(s: Screen) {
 }
 
 @Composable
+private fun drawerColors() = NavigationDrawerItemDefaults.colors(
+    selectedContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.18f),
+    unselectedContainerColor = Color.Transparent,
+    selectedIconColor = MaterialTheme.colorScheme.primary,
+    unselectedIconColor = MaterialTheme.colorScheme.onSurface,
+    selectedTextColor = MaterialTheme.colorScheme.onSurface,
+    unselectedTextColor = MaterialTheme.colorScheme.onSurface,
+)
+
+@Composable
+private fun DrawerItem(
+    label: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    selected: Boolean,
+    badge: (@Composable () -> Unit)? = null,
+    onClick: () -> Unit,
+) {
+    val cs = MaterialTheme.colorScheme
+    val shape = RoundedCornerShape(16.dp)
+    NavigationDrawerItem(
+        label = { Text(label) },
+        selected = selected,
+        icon = { Icon(icon, null) },
+        badge = badge,
+        onClick = onClick,
+        colors = drawerColors(),
+        shape = shape,
+        modifier = Modifier
+            .padding(NavigationDrawerItemDefaults.ItemPadding)
+            .then(if (selected) Modifier.border(1.dp, cs.primary.copy(alpha = 0.6f), shape) else Modifier)
+    )
+}
+
+@Composable
+private fun CountPill(n: Int) {
+    val cs = MaterialTheme.colorScheme
+    val shape = RoundedCornerShape(50)
+    Text(
+        "$n", fontWeight = FontWeight.Bold, fontSize = 15.sp,
+        modifier = Modifier
+            .clip(shape)
+            .background(Brush.verticalGradient(listOf(cs.primaryContainer, cs.surface)))
+            .border(1.dp, cs.primary.copy(alpha = 0.6f), shape)
+            .padding(horizontal = 14.dp, vertical = 4.dp)
+    )
+}
+
+@Composable
 fun DrawerContent(nav: Nav, close: () -> Unit) {
     val ex = LocalExtra.current
+    val cs = MaterialTheme.colorScheme
     val cur = nav.current
     val ctx = androidx.compose.ui.platform.LocalContext.current
-    ModalDrawerSheet(drawerContainerColor = MaterialTheme.colorScheme.surface) {
-        Column(Modifier.verticalScroll(rememberScrollState())) {
+    ModalDrawerSheet(
+        drawerShape = RoundedCornerShape(topEnd = 28.dp, bottomEnd = 28.dp),
+        drawerContainerColor = ex.bgBottom,
+        drawerTonalElevation = 0.dp
+    ) {
+        Column(
+            Modifier
+                .fillMaxSize()
+                .background(Brush.verticalGradient(listOf(ex.bgTop, ex.bgBottom)))
+                .verticalScroll(rememberScrollState())
+        ) {
             HeroBox(height = 190.dp, seed = 77) {
                 Column(
-                    Modifier.align(Alignment.BottomStart).padding(20.dp).statusBarsPadding(),
+                    Modifier.align(Alignment.BottomStart).padding(start = 20.dp, end = 20.dp, bottom = 26.dp).statusBarsPadding(),
                     verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(4.dp)
                 ) {
-                    Icon(Ico.Book, null, tint = Color.White, modifier = Modifier.size(34.dp))
+                    Icon(Ico.Book, null, tint = ex.gold, modifier = Modifier.size(34.dp))
                     Text("Fihirana & Baiboly", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                     Text("Mpamorona: Sitraka Nambinintsoa", color = Color(0xD9FFFFFF), fontSize = 13.sp)
                 }
             }
             Spacer(Modifier.height(8.dp))
-            val pad = NavigationDrawerItemDefaults.ItemPadding
             fun go(s: Screen) { nav.root(s); close() }
-            NavigationDrawerItem(
-                label = { Text("Fandraisana") }, selected = cur == Screen.Home,
-                icon = { Icon(Icons.Default.Home, null) }, onClick = { go(Screen.Home) }, modifier = Modifier.padding(pad)
-            )
-            SectionTitle("Fihirana", Modifier.padding(horizontal = 28.dp))
+            DrawerItem("Fandraisana", Icons.Default.Home, cur == Screen.Home) { go(Screen.Home) }
+            SectionTitle("Fihirana", Modifier.padding(horizontal = 24.dp))
             for (l in Repo.langs) {
-                NavigationDrawerItem(
-                    label = { Text("${l.name}  ·  ${Repo.count(l.code)}") },
-                    selected = (cur as? Screen.HymnList)?.lang == l.code || (cur as? Screen.HymnView)?.lang == l.code,
-                    icon = { Icon(Ico.Music, null) },
-                    onClick = { go(Screen.HymnList(l.code)) },
-                    modifier = Modifier.padding(pad)
-                )
+                DrawerItem(
+                    l.name, Ico.Music,
+                    (cur as? Screen.HymnList)?.lang == l.code || (cur as? Screen.HymnView)?.lang == l.code,
+                    badge = { CountPill(Repo.count(l.code)) }
+                ) { go(Screen.HymnList(l.code)) }
             }
-            SectionTitle("Baiboly", Modifier.padding(horizontal = 28.dp))
-            NavigationDrawerItem(
-                label = { Text("Mamaky Baiboly") },
-                selected = cur is Screen.BibleRead,
-                icon = { Icon(Ico.Book, null) },
-                onClick = { val (b, c) = Prefs.lastBible(); go(Screen.BibleRead(b, c)) },
-                modifier = Modifier.padding(pad)
-            )
-            NavigationDrawerItem(
-                label = { Text("Fikarohana ao amin'ny Baiboly") },
-                selected = cur == Screen.BibleSearch,
-                icon = { Icon(Icons.Default.Search, null) },
-                onClick = { go(Screen.BibleSearch) },
-                modifier = Modifier.padding(pad)
-            )
-            NavigationDrawerItem(
-                label = { Text("Fampitahana Baiboly") },
-                selected = cur is Screen.Compare,
-                icon = { Icon(Ico.Compare, null) },
-                onClick = { val (b, c) = Prefs.lastBible(); go(Screen.Compare(b, c)) },
-                modifier = Modifier.padding(pad)
-            )
-            SectionTitle("Ahy", Modifier.padding(horizontal = 28.dp))
-            NavigationDrawerItem(
-                label = { Text("Rakitra audio") }, selected = cur == Screen.AudioFiles,
-                icon = { Icon(Ico.Download, null) }, onClick = { go(Screen.AudioFiles) }, modifier = Modifier.padding(pad)
-            )
-            NavigationDrawerItem(
-                label = { Text("Tiana sy naoty") }, selected = cur == Screen.Favorites,
-                icon = { Icon(Icons.Default.Favorite, null) }, onClick = { go(Screen.Favorites) }, modifier = Modifier.padding(pad)
-            )
-            NavigationDrawerItem(
-                label = { Text("Fanovana (Paramètres)") }, selected = cur == Screen.SettingsScreen,
-                icon = { Icon(Icons.Default.Settings, null) }, onClick = { go(Screen.SettingsScreen) }, modifier = Modifier.padding(pad)
-            )
-            NavigationDrawerItem(
-                label = { Text("Zarao ny application") }, selected = false,
-                icon = { Icon(Icons.Default.Share, null) }, onClick = { close(); shareApp(ctx) }, modifier = Modifier.padding(pad)
-            )
-            NavigationDrawerItem(
-                label = { Text("Momba ny application") }, selected = cur == Screen.About,
-                icon = { Icon(Icons.Default.Info, null) }, onClick = { go(Screen.About) }, modifier = Modifier.padding(pad)
-            )
+            SectionTitle("Baiboly", Modifier.padding(horizontal = 24.dp))
+            DrawerItem("Mamaky Baiboly", Ico.Book, cur is Screen.BibleRead) {
+                val (b, c) = Prefs.lastBible(); go(Screen.BibleRead(b, c))
+            }
+            DrawerItem("Fikarohana ao amin'ny Baiboly", Icons.Default.Search, cur == Screen.BibleSearch) { go(Screen.BibleSearch) }
+            DrawerItem("Fampitahana Baiboly", Ico.Compare, cur is Screen.Compare) {
+                val (b, c) = Prefs.lastBible(); go(Screen.Compare(b, c))
+            }
+            SectionTitle("Ahy", Modifier.padding(horizontal = 24.dp))
+            DrawerItem("Rakitra audio", Ico.Download, cur == Screen.AudioFiles) { go(Screen.AudioFiles) }
+            DrawerItem("Tiana sy naoty", Icons.Default.Favorite, cur == Screen.Favorites) { go(Screen.Favorites) }
+            DrawerItem(
+                "Fanovana (Paramètres)", Icons.Default.Settings, cur == Screen.SettingsScreen,
+                badge = { Icon(Icons.Default.KeyboardArrowRight, null, tint = cs.primary) }
+            ) { go(Screen.SettingsScreen) }
+            DrawerItem("Zarao ny application", Icons.Default.Share, false) { close(); shareApp(ctx) }
+            DrawerItem("Momba ny application", Icons.Default.Info, cur == Screen.About) { go(Screen.About) }
             Spacer(Modifier.height(16.dp))
             Text(
                 "© Sitraka Nambinintsoa",
-                color = ex.muted, fontSize = 12.sp,
+                color = ex.gold, fontSize = 13.sp, fontStyle = androidx.compose.ui.text.font.FontStyle.Italic,
                 modifier = Modifier.padding(horizontal = 28.dp).navigationBarsPadding()
             )
             Spacer(Modifier.height(12.dp))
@@ -308,7 +342,11 @@ fun PlayerBar() {
         }
     }
     var drag by remember { mutableStateOf<Float?>(null) }
-    Surface(color = cs.surface, tonalElevation = 6.dp, shadowElevation = 10.dp) {
+    Surface(
+        color = cs.surface, tonalElevation = 0.dp, shadowElevation = 12.dp,
+        shape = RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp),
+        border = androidx.compose.foundation.BorderStroke(1.dp, cs.primary.copy(alpha = 0.35f))
+    ) {
         Row(
             Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 10.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically
