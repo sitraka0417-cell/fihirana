@@ -147,19 +147,19 @@ fun HomeScreen() {
                 val lb = Prefs.lastBible()
                 Column(Modifier.padding(horizontal = 16.dp)) {
                     SectionTitle("Tohizo", Modifier.padding(horizontal = 0.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         ResumeCard(
                             Ico.Book, "Baiboly",
                             "${Repo.bookName(trId, lb.first)} ${lb.second}",
                             MaterialTheme.colorScheme.primary,
-                            Modifier.weight(1f)
+                            Modifier.weight(1f).fillMaxHeight()
                         ) { nav.go(Screen.BibleRead(lb.first, lb.second)) }
                         val h = lh?.let { Repo.hymn(it.first, it.second) }
                         ResumeCard(
                             Ico.Music, "Fihirana",
                             if (h != null) "${h.num} · ${h.title}" else "Mbola tsy nisy",
                             ex.gold,
-                            Modifier.weight(1f)
+                            Modifier.weight(1f).fillMaxHeight()
                         ) { if (h != null) nav.go(Screen.HymnView(h.lang, h.num)) else nav.go(Screen.HymnList("mg")) }
                     }
                 }
