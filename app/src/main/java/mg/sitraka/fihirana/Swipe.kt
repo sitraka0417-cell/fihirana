@@ -153,33 +153,12 @@ fun SwipeNav(
     }
 }
 
-fun Modifier.tabSwipe(nav: Nav, s: Screen): Modifier {
-    if (s != Screen.Home && s !is Screen.HymnList) return this
-    return this.pointerInput(s) {
-        var total = 0f
-        detectHorizontalDragGestures(
-            onDragStart = { total = 0f },
-            onDragEnd = {
-                val th = size.width * 0.25f
-                if (s == Screen.Home && total < -th) {
-                    val (b, c) = Prefs.lastBible()
-                    nav.root(Screen.BibleRead(b, c))
-                } else if (s is Screen.HymnList && total > th) {
-                    val (b, c) = Prefs.lastBible()
-                    nav.root(Screen.BibleRead(b, c))
-                }
-            },
-            onDragCancel = { total = 0f }
-        ) { _, dx -> total += dx }
-    }
-}
-
 @Composable
 fun ScreenHost(s: Screen) {
     val nav = LocalNav.current
     val nb = remember(s) { neighbors(s) }
     if (nb.first == null && nb.second == null) {
-        Box(Modifier.fillMaxSize().tabSwipe(nav, s)) { ScreenPage(s) }
+        ScreenPage(s)
     } else {
         SwipeNav(s, nb.first, nb.second, { nav.replace(it) }) { ScreenPage(it) }
     }
