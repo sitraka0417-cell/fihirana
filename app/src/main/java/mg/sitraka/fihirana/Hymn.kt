@@ -294,7 +294,7 @@ private fun lyricsText(h: Hymn, st: List<Stanza>): String {
         if (s.isRefrain) sb.append("[${refrainLabel(h.lang)}]\n") else { n++; sb.append("$n.\n") }
         sb.append(s.text).append('\n')
     }
-    sb.append("\n— Fihirana & Baiboly")
+    sb.append("\n— Baiboly & Fihirana SDA")
     return sb.toString()
 }
 

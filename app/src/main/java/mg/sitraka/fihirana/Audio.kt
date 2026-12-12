@@ -175,7 +175,7 @@ object Downloads {
             val dm = appCtx.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
             val req = DownloadManager.Request(Uri.parse(url))
                 .setTitle("${h.num} - ${h.title}")
-                .setDescription("Fihirana & Baiboly")
+                .setDescription("Baiboly & Fihirana SDA")
                 .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
                 .setDestinationInExternalFilesDir(appCtx, Environment.DIRECTORY_MUSIC, name)
             val id = dm.enqueue(req)

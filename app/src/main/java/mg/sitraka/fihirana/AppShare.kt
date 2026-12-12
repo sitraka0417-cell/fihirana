@@ -29,7 +29,7 @@ import androidx.compose.ui.unit.sp
 object AppLinks {
     const val APK = "https://github.com/sitraka0417-cell/fihirana/releases/download/apk/Fihirana-Baiboly.apk"
     const val PAGE = "https://github.com/sitraka0417-cell/fihirana/releases/tag/apk"
-    const val TEXT = "Fihirana & Baiboly: Baiboly 6 dikan-teny sy fihirana (malagasy, frantsay, anglisy, ankizy). Alaivo eto: "
+    const val TEXT = "Baiboly & Fihirana SDA: Baiboly 6 dikan-teny sy fihirana (malagasy, frantsay, anglisy, ankizy). Alaivo eto: "
 }
 
 fun shareApp(ctx: Context) {

@@ -76,7 +76,7 @@ fun HomeScreen() {
     var padLang by remember { mutableStateOf("mg") }
 
     HeroScreen(
-        title = "Fihirana & Baiboly",
+        title = "Baiboly & Fihirana SDA",
         heroHeight = 270.dp,
         image = Bg.hymns[1],
         seed = 5,
@@ -87,7 +87,7 @@ fun HomeScreen() {
                     Ico.Book, null, tint = Color.White,
                     modifier = Modifier.padding(start = 22.dp).size(40.dp)
                 )
-                HeroTitle("Fihirana & Baiboly", "Mpamorona: Sitraka Nambinintsoa")
+                HeroTitle("Baiboly & Fihirana SDA", "Mpamorona: Sitraka Nambinintsoa")
             }
         },
         actions = { GlassButton(Icons.Default.Search, "Hikaroka") { nav.go(Screen.BibleSearch) } },

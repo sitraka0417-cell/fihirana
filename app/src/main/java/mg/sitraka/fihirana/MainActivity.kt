@@ -130,7 +130,7 @@ fun Splash(error: String?) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(32.dp)) {
             Icon(Ico.Book, null, tint = Color.White, modifier = Modifier.size(72.dp))
             Spacer(Modifier.height(18.dp))
-            Text("Fihirana & Baiboly", color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.Bold)
+            Text("Baiboly & Fihirana SDA", color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.Bold)
             Text("Sitraka Nambinintsoa", color = Color(0xCCFFFFFF), fontSize = 14.sp)
             Spacer(Modifier.height(32.dp))
             if (error == null) {
@@ -289,7 +289,7 @@ fun DrawerContent(nav: Nav, close: () -> Unit) {
                     verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(4.dp)
                 ) {
                     Icon(Ico.Book, null, tint = ex.gold, modifier = Modifier.size(34.dp))
-                    Text("Fihirana & Baiboly", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                    Text("Baiboly & Fihirana SDA", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                     Text("Mpamorona: Sitraka Nambinintsoa", color = Color(0xD9FFFFFF), fontSize = 13.sp)
                 }
             }

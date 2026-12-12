@@ -8,14 +8,14 @@ fun envOr(name: String, default: String): String =
 
 android {
     namespace = "mg.sitraka.fihirana"
-    compileSdk = 34
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "mg.sitraka.fihirana"
         minSdk = 21
-        targetSdk = 34
-        versionCode = 2
-        versionName = "1.0.1"
+        targetSdk = 36
+        versionCode = 3
+        versionName = "1.0.2"
     }
 
     signingConfigs {

@@ -1,4 +1,4 @@
-name: Build APK Fihirana & Baiboly
+name: Build APK Baiboly & Fihirana SDA
 
 on:
   push:
@@ -23,10 +23,10 @@ jobs:
           java-version: 17
 
 
-      - name: Gradle 8.7
+      - name: Gradle 8.11.1
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: 8.7
+          gradle-version: 8.11.1
 
       # Si vous ajoutez le secret KEYSTORE_BASE64 (+ KS_PASS, KEY_ALIAS, KEY_PASS),
       # l'APK est toujours signé avec VOTRE clé (mises à jour possibles par-dessus).
@@ -48,18 +48,25 @@ jobs:
           KS_PASS: ${{ secrets.KS_PASS }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASS: ${{ secrets.KEY_PASS }}
-        run: gradle :app:assembleRelease --stacktrace --no-daemon
+        run: gradle :app:assembleRelease :app:bundleRelease --stacktrace --no-daemon
 
       - name: Renommer l'APK
         run: |
           mkdir -p out
           cp app/build/outputs/apk/release/*.apk out/Fihirana-Baiboly.apk
+          cp app/build/outputs/bundle/release/*.aab out/Baiboly-Fihirana-SDA.aab
 
       - name: Publier l'APK
         uses: actions/upload-artifact@v4
         with:
           name: Fihirana-Baiboly-APK
           path: out/Fihirana-Baiboly.apk
+
+      - name: Publier l'AAB (Play Store)
+        uses: actions/upload-artifact@v4
+        with:
+          name: Baiboly-Fihirana-SDA-AAB
+          path: out/Baiboly-Fihirana-SDA.aab
 
       # Lien direct stable (partageable) :
       # https://github.com/sitraka0417-cell/fihirana/releases/download/apk/Fihirana-Baiboly.apk

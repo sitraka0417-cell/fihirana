@@ -314,7 +314,7 @@ fun AboutScreen() {
         heroContent = {
             Column(Modifier.align(Alignment.BottomStart)) {
                 Icon(Ico.Book, null, tint = Color.White, modifier = Modifier.padding(start = 22.dp).size(44.dp))
-                HeroTitle("Fihirana & Baiboly", "Version 1.0.1")
+                HeroTitle("Baiboly & Fihirana SDA", "Version 1.0.2")
             }
         },
         body = {

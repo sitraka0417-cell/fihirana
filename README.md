@@ -1,4 +1,4 @@
-# Fihirana & Baiboly  (mg.sitraka.fihirana)
+# Baiboly & Fihirana SDA  (mg.sitraka.fihirana)
 
 Application Android (Android 5.0+ / API 21) : cantiques malgaches, français et anglais + 6 versions de la Bible.
 Concepteur : **Sitraka Nambinintsoa**
@@ -11,7 +11,7 @@ Concepteur : **Sitraka Nambinintsoa**
 
 ## Compiler avec GitHub Actions
 1. Envoyez tout le contenu de ce dossier sur un dépôt GitHub (branche main).
-2. Onglet **Actions** → « Build APK Fihirana & Baiboly » (se lance seul au push, ou « Run workflow »).
+2. Onglet **Actions** → « Build APK Baiboly & Fihirana SDA » (se lance seul au push, ou « Run workflow »).
 3. Téléchargez l'artefact **Fihirana-Baiboly-APK** → `Fihirana-Baiboly.apk`.
 
 ### Clé de signature (recommandé)
